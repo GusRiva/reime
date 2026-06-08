@@ -15,6 +15,17 @@ A two-part tool for extracting and browsing the rhyme vocabulary of the *Iwein* 
 
 ---
 
+## 0. Repo Setup
+
+```bash
+git submodule init
+git submodule update --remote
+python3 -m venv venv
+source venv/bin/activate
+pip install ./heipy
+```
+
+
 ## 1. Data extraction (`rhymes.py`)
 
 ### How to run
