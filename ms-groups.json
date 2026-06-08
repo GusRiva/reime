@@ -1,0 +1,27 @@
+[
+  {
+    "AH": {
+      "label": "Fragmente",
+      "sigla": [
+        "C", "D", "E", "F"
+      ]
+    },
+    "Erek": {
+      "label": "Fragmente",
+      "sigla": [
+        "K", "V", "W"
+      ]
+    },
+    "Iwein": {
+      "label": "Fragmente",
+      "sigla": [
+        "C", "F", "G", "H", "K", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X1", "X2", "Y"
+      ]
+    },
+    "Gregorius": {
+      "label": "Fragmente",
+      "sigla": [ "C", "D", "G", "H", "L", "M", "N", "O"
+      ]
+    }
+  }
+]
