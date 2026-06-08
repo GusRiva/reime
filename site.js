@@ -42,7 +42,7 @@ function _onFilterChange() {
 // ---------------------------------------------------------------------------
 
 function workFromFile(f)   { return f.split('_')[0]; }
-function siglumFromFile(f) { return f.replace(/^[^_]+_/, '').replace(/_.*$/, ''); }
+function siglumFromFile(f) { return f.split('_')[1].replace('.xml', ''); }
 function msKey(f)          { return workFromFile(f) + '|' + siglumFromFile(f); }
 
 function _uniqueRhymeCount(rhymes) {

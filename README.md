@@ -20,7 +20,7 @@ A two-part tool for extracting and browsing the rhyme vocabulary of the *Iwein* 
 ### How to run
 
 ```bash
-cd rhymes
+bash fetch_texts.sh
 python rhymes.py          # extract data → rhymes.json
 python rhymes.py --test   # run the built-in algorithm test suite
 ```
@@ -114,7 +114,6 @@ Each rhyme couplet is stored **twice** — once from each word's perspective —
 The site fetches `rhymes.json` at runtime, so it must be served over HTTP:
 
 ```bash
-cd rhymes
 python -m http.server 8000
 ```
 

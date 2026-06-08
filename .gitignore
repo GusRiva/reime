@@ -1,0 +1,4 @@
+/venv
+/texts/*
+!/texts/.gitkeep
+/rhymes.json

@@ -519,8 +519,7 @@ if __name__ == '__main__':
     if '--test' in sys.argv:
         sys.exit(0 if run_tests() else 1)
 
-    project_root = Path(__file__).parent.parent
-    texts_dir    = project_root / 'texts'
+    texts_dir    = Path(sys.argv[1])
     output_file  = Path(__file__).parent / 'rhymes.json'
 
     print(f"Parsing TEI files in {texts_dir} …")
