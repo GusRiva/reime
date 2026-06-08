@@ -58,37 +58,51 @@ function esc(str) {
 }
 
 /**
- * Group rhyme entries by partner word, then by verse pair.
+ * Group rhyme entries by partner word → work → verse pair.
  * Each verse pair collects {sig, spelling} for every manuscript witness.
  */
 function groupByPartner(rhymesArray) {
   const partnerMap = new Map();
   for (const r of rhymesArray) {
     if (!partnerMap.has(r.word)) partnerMap.set(r.word, new Map());
-    const pairMap = partnerMap.get(r.word);
+    const workMap = partnerMap.get(r.word);
+    const work = workFromFile(r.file);
+    if (!workMap.has(work)) workMap.set(work, new Map());
+    const pairMap = workMap.get(work);
     const key = `${r.verse}↔${r.partner_verse}`;
     if (!pairMap.has(key)) pairMap.set(key, { verse: r.verse, partnerVerse: r.partner_verse, mss: [] });
     pairMap.get(key).mss.push({ sig: siglumFromFile(r.file), spelling: r.spelling });
   }
   return [...partnerMap.entries()]
     .sort(([a], [b]) => a.localeCompare(b, 'de'))
-    .map(([partner, pairMap]) => ({ partner, versePairs: [...pairMap.values()] }));
+    .map(([partner, workMap]) => ({
+      partner,
+      works: [...workMap.entries()]
+        .sort(([a], [b]) => a.localeCompare(b, 'de'))
+        .map(([work, pairMap]) => ({ work, versePairs: [...pairMap.values()] })),
+    }));
 }
 
 /** Render grouped partner rows: verse pair first, then a "x Hs." pill button. */
 function renderPartners(groups) {
   if (!groups.length) return '<p class="text-muted small">Keine Reimpartner.</p>';
-  return groups.map(({ partner, versePairs }) => {
-    const pairsHtml = versePairs.map(({ verse, partnerVerse, mss }) => {
-      const msJson = JSON.stringify(mss).replace(/'/g, '&#39;');
-      return `<span class="me-3 d-inline-flex align-items-center gap-1">
-        <span>${esc(verse)}↔${esc(partnerVerse)}</span>
-        <button class="ms-pill" data-mss='${msJson}'>${mss.length}&nbsp;Hs.</button>
-      </span>`;
+  const allWorks = new Set(groups.flatMap(g => g.works.map(w => w.work)));
+  const multiWork = allWorks.size > 1;
+  return groups.map(({ partner, works }) => {
+    const worksHtml = works.map(({ work, versePairs }) => {
+      const pairsHtml = versePairs.map(({ verse, partnerVerse, mss }) => {
+        const msJson = JSON.stringify(mss).replace(/'/g, '&#39;');
+        return `<span class="me-3 d-inline-flex align-items-center gap-1">
+          <span>${esc(verse)}↔${esc(partnerVerse)}</span>
+          <button class="ms-pill" data-mss='${msJson}'>${mss.length}&nbsp;Hs.</button>
+        </span>`;
+      }).join('');
+      const heading = multiWork ? `<span class="work-heading">${esc(work)}</span>` : '';
+      return heading + `<span class="sigla-list">${pairsHtml}</span>`;
     }).join('');
     return `<div class="partner-row">
       <a href="#" class="word-link partner-word" data-word="${esc(partner)}">${esc(partner)}</a><br>
-      <span class="sigla-list">${pairsHtml}</span>
+      ${worksHtml}
     </div>`;
   }).join('');
 }
@@ -460,22 +474,34 @@ function buildImpureTab(data) {
     const endingBadge = `<span class="ending-badge">${esc(epKey)}</span>`;
     const pairs = [...wordMap.values()].sort((a, b) => b.rhymes.length - a.rhymes.length);
 
+    const allWorks = new Set(pairs.flatMap(({ rhymes }) => rhymes.map(r => workFromFile(r.file))));
+    const multiWork = allWorks.size > 1;
+
     const pairsHtml = pairs.map(({ word1, word2, e1, e2, rhymes }) => {
-      const pairMap = new Map();
+      const workMap = new Map();
       for (const r of rhymes) {
+        const work = workFromFile(r.file);
+        if (!workMap.has(work)) workMap.set(work, new Map());
+        const pairMap = workMap.get(work);
         const vKey = `${r.verse}↔${r.partner_verse}`;
         if (!pairMap.has(vKey)) {
           pairMap.set(vKey, { verse: r.verse, partnerVerse: r.partner_verse, mss: [] });
         }
         pairMap.get(vKey).mss.push({ sig: siglumFromFile(r.file), spelling: r.spelling });
       }
-      const versePairsHtml = [...pairMap.values()].map(({ verse, partnerVerse, mss }) => {
-        const msJson = JSON.stringify(mss).replace(/'/g, '&#39;');
-        return `<span class="me-3 d-inline-flex align-items-center gap-1">
-          <span>${esc(verse)}↔${esc(partnerVerse)}</span>
-          <button class="ms-pill" data-mss='${msJson}'>${mss.length}&nbsp;Hs.</button>
-        </span>`;
-      }).join('');
+      const versePairsHtml = [...workMap.entries()]
+        .sort(([a], [b]) => a.localeCompare(b, 'de'))
+        .map(([work, pairMap]) => {
+          const heading = multiWork ? `<span class="work-heading">${esc(work)}</span>` : '';
+          const vpHtml = [...pairMap.values()].map(({ verse, partnerVerse, mss }) => {
+            const msJson = JSON.stringify(mss).replace(/'/g, '&#39;');
+            return `<span class="me-3 d-inline-flex align-items-center gap-1">
+              <span>${esc(verse)}↔${esc(partnerVerse)}</span>
+              <button class="ms-pill" data-mss='${msJson}'>${mss.length}&nbsp;Hs.</button>
+            </span>`;
+          }).join('');
+          return heading + `<span class="sigla-list">${vpHtml}</span>`;
+        }).join('');
 
       return `<div class="partner-row">
         <span>
@@ -485,7 +511,7 @@ function buildImpureTab(data) {
           <a href="#" class="word-link partner-word" data-word="${esc(word2)}">${esc(word2)}</a>
           <span class="text-muted small">(${esc(e2)})</span>
         </span><br>
-        <span class="sigla-list">${versePairsHtml}</span>
+        ${versePairsHtml}
       </div>`;
     }).join('');
 
@@ -541,6 +567,35 @@ const _charts = {};
 function initStats(data) {
   const endingMap = buildEndingTab._endingMap;
   const endingOcc = buildEndingTab._endingOccurrences;
+
+  // Summary metrics
+  {
+    const uniqueWords   = Object.keys(data).length;
+    const uniqueEndings = endingMap.size;
+    const workVerseSet = new Set();
+    const msVerseSet   = new Set();
+    for (const entry of Object.values(data)) {
+      for (const r of entry.rhymes) {
+        workVerseSet.add(workFromFile(r.file) + '|' + r.verse);
+        msVerseSet.add(r.file + '|' + r.verse);
+      }
+    }
+    const fmt = n => n.toLocaleString('de-DE');
+    document.getElementById('stats-summary').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-value">${fmt(uniqueWords)}</div>
+        <div class="stat-label">Reimwörter</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${fmt(uniqueEndings)}</div>
+        <div class="stat-label">Reimendungen</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${fmt(workVerseSet.size)}</div>
+        <div class="stat-label">Verse <span style="font-size:.7rem;font-weight:400;color:#adb5bd">(${fmt(msVerseSet.size)} mit Hs.)</span></div>
+      </div>
+    `;
+  }
 
   const BLUE   = 'rgba(13,110,253,.75)';
   const GREEN  = 'rgba(25,135,84,.75)';

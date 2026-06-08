@@ -21,7 +21,7 @@ A two-part tool for extracting and browsing the rhyme vocabulary of the *Iwein* 
 
 ```bash
 bash fetch_texts.sh
-python rhymes.py          # extract data → rhymes.json
+python rhymes.py texts    # extract data → rhymes.json
 python rhymes.py --test   # run the built-in algorithm test suite
 ```
 

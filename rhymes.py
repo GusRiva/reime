@@ -90,6 +90,7 @@ _COMPOSITA_STEM = [
 # Wörter, die zufällig wie Vorsilbe + Stamm aussehen, aber keine
 # Präfixbildungen sind (verhindert falsche Präfixabtrennung).
 _NO_PREFIX = {
+    "angen",
     "beste", "beide", "beiden", "bein",
     "ende", "enden", "endet",
     "erden",
@@ -183,7 +184,14 @@ _AUSNAHMEN: list[tuple[str, str]] = [
     ('lunet', 'et'),
     ("willekomen", "omen"),
     ("gewant", "ant"),
+    ("divinitas", "as"),
+    ("Equitâniam", "am"),
+    ("Alexander", "ander"),
+    ("Amander", "ander"),
+    ("Arlac", "ac"),
+    ("Ganatulander", "ander"),
 ]
+
 
 def _tokenize_vowels(word: str) -> list[tuple[str, int]]:
     """
