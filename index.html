@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iwein – Reimwörterbuch</title>
+  <title>Hartman von Aue – Reimwörterbuch</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <style>
     body { background: #f8f9fa; }
@@ -269,6 +269,101 @@
       color: #6c757d;
       margin-top: .15rem;
     }
+
+    /* ── Dark mode overrides ── */
+    [data-bs-theme="dark"] body { background: #1a1c1e; }
+
+    [data-bs-theme="dark"] #loading-overlay { background: rgba(0,0,0,.75); }
+
+    [data-bs-theme="dark"] #ms-filter-bar {
+      background: #2b2d31;
+      border-color: #444;
+    }
+    [data-bs-theme="dark"] #corpus-open-btn {
+      background: #2b2d31;
+      border-color: #555;
+      color: #cdd1d6;
+    }
+    [data-bs-theme="dark"] #corpus-open-btn:hover { background: #35373c; border-color: #888; }
+
+    [data-bs-theme="dark"] .ms-filter-pill {
+      background: #2b2d31;
+      border-color: #555;
+      color: #cdd1d6;
+    }
+    [data-bs-theme="dark"] .ms-filter-pill:hover  { border-color: #888; }
+    [data-bs-theme="dark"] .ms-filter-pill.active { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+
+    [data-bs-theme="dark"] .corpus-group-btn {
+      background: #2b2d31;
+      color: #fd9a4e;
+      border-color: #fd7e14;
+    }
+    [data-bs-theme="dark"] .corpus-group-btn:hover  { background: #3a2e22; }
+    [data-bs-theme="dark"] .corpus-group-btn.active { background: #fd7e14; color: #fff; }
+
+    [data-bs-theme="dark"] .left-panel {
+      background: #2b2d31;
+      border-color: #444;
+    }
+    [data-bs-theme="dark"] .left-panel .search-box { border-color: #444; }
+
+    [data-bs-theme="dark"] .sort-toggle { border-color: #444; }
+    [data-bs-theme="dark"] .sort-toggle button {
+      background: #2b2d31;
+      border-color: #555;
+      color: #cdd1d6;
+    }
+    [data-bs-theme="dark"] .sort-toggle button.active {
+      background: #0d6efd;
+      border-color: #0d6efd;
+      color: #fff;
+    }
+
+    [data-bs-theme="dark"] .letter-jumps { border-color: #444; }
+
+    [data-bs-theme="dark"] .item-list .letter-header {
+      background: #35373c;
+      color: #9aa0a6;
+    }
+    [data-bs-theme="dark"] .item-list li.word-item { border-color: #35373c; }
+    [data-bs-theme="dark"] .item-list li.word-item:hover  { background: #35373c; }
+    [data-bs-theme="dark"] .item-list li.word-item.active { background: #0d6efd; color: #fff; }
+
+    [data-bs-theme="dark"] .right-panel { background: #2b2d31; }
+    [data-bs-theme="dark"] .right-panel .placeholder-msg { color: #6c757d; }
+
+    [data-bs-theme="dark"] .panel-wrapper { border-color: #444 !important; }
+
+    [data-bs-theme="dark"] .sigla-list   { color: #adb5bd; }
+    [data-bs-theme="dark"] .work-heading { color: #9aa0a6; }
+
+    [data-bs-theme="dark"] .ending-badge {
+      background: #1a2d4a;
+      color: #6ea8fe;
+    }
+
+    [data-bs-theme="dark"] .ms-pill {
+      background: #2b2d31;
+      border-color: #6ea8fe;
+      color: #6ea8fe;
+    }
+    [data-bs-theme="dark"] .ms-pill:hover { background: #1a2d4a; }
+
+    [data-bs-theme="dark"] #ms-popup {
+      background: #2b2d31;
+      border-color: #444;
+    }
+
+    [data-bs-theme="dark"] #tab-stats {
+      background: #2b2d31;
+      border-color: #444;
+    }
+    [data-bs-theme="dark"] .stat-card {
+      background: #35373c;
+      border-color: #444;
+    }
+    [data-bs-theme="dark"] .stat-card .stat-label { color: #9aa0a6; }
   </style>
 </head>
 <body>
@@ -282,7 +377,10 @@
 </div>
 
 <div class="container-fluid py-3">
-  <h5 class="mb-3 fw-semibold">Iwein – Reimwörterbuch</h5>
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h5 class="mb-0 fw-semibold">Iwein – Reimwörterbuch</h5>
+    <button id="dark-mode-btn" class="btn btn-sm btn-outline-secondary" title="Dark mode">☀︎</button>
+  </div>
 
   <!-- Tabs -->
   <ul class="nav nav-tabs mb-0" id="mainTabs">

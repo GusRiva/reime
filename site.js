@@ -906,3 +906,24 @@ Promise.all([
     document.getElementById('loading-overlay').innerHTML =
       `<div class="alert alert-danger">Fehler beim Laden: ${esc(err.message)}</div>`;
   });
+
+// ---------------------------------------------------------------------------
+// Dark mode toggle
+// ---------------------------------------------------------------------------
+
+(function () {
+  const saved = localStorage.getItem('theme');
+  if (saved) {
+    document.documentElement.setAttribute('data-bs-theme', saved);
+    const btn = document.getElementById('dark-mode-btn');
+    if (btn) btn.textContent = saved === 'dark' ? '☾' : '☀︎';
+  }
+})();
+
+document.getElementById('dark-mode-btn').addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-bs-theme') === 'dark';
+  html.setAttribute('data-bs-theme', isDark ? 'light' : 'dark');
+  document.getElementById('dark-mode-btn').textContent = isDark ? '☀︎' : '☾';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+});
