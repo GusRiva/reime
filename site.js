@@ -14,6 +14,12 @@ let _selected = new Set();
 let _refreshWord   = null;
 let _refreshEnding = null;
 let _refreshImpure = null;
+let _msGroups = [];
+
+function labelForWork(work) {
+  const entry = _msGroups.find(g => g[work]);
+  return (entry && entry[work].label) || work;
+}
 
 function _filteredData() {
   if (_selected.size === _allKeys.size) return _rawData;  // fast path: no filter
@@ -87,7 +93,6 @@ function groupByPartner(rhymesArray) {
 function renderPartners(groups) {
   if (!groups.length) return '<p class="text-muted small">Keine Reimpartner.</p>';
   const allWorks = new Set(groups.flatMap(g => g.works.map(w => w.work)));
-  const multiWork = allWorks.size > 1;
   return groups.map(({ partner, works }) => {
     const worksHtml = works.map(({ work, versePairs }) => {
       const pairsHtml = versePairs.map(({ verse, partnerVerse, mss }) => {
@@ -97,7 +102,7 @@ function renderPartners(groups) {
           <button class="ms-pill" data-mss='${msJson}'>${mss.length}&nbsp;Hs.</button>
         </span>`;
       }).join('');
-      const heading = multiWork ? `<span class="work-heading">${esc(work)}</span>` : '';
+      const heading = `<span class="work-heading">${esc(labelForWork(work))}</span>`;
       return heading + `<span class="sigla-list">${pairsHtml}</span>`;
     }).join('');
     return `<div class="partner-row">
@@ -492,7 +497,7 @@ function buildImpureTab(data) {
       const versePairsHtml = [...workMap.entries()]
         .sort(([a], [b]) => a.localeCompare(b, 'de'))
         .map(([work, pairMap]) => {
-          const heading = multiWork ? `<span class="work-heading">${esc(work)}</span>` : '';
+          const heading = multiWork ? `<span class="work-heading">${esc(labelForWork(work))}</span>` : '';
           const vpHtml = [...pairMap.values()].map(({ verse, partnerVerse, mss }) => {
             const msJson = JSON.stringify(mss).replace(/'/g, '&#39;');
             return `<span class="me-3 d-inline-flex align-items-center gap-1">
@@ -737,10 +742,10 @@ function initStats(data) {
 // ---------------------------------------------------------------------------
 
 function buildFilterBar(groups) {
-  // groups format: array of { WorkName: {label, sigla}, … } objects
+  // groups format: array of { WorkName:{ label: "string", groups: {label, sigla}}, … } objects
   function groupsForWork(work) {
     if (!Array.isArray(groups)) return groups[work] || [];
-    return groups.filter(g => g[work]).map(g => ({ label: g[work].label, sigla: g[work].sigla }));
+    return groups.filter(g => g[work]).map(g => g[work].groups);
   }
 
   // Inject offcanvas shell into body once
@@ -789,7 +794,7 @@ function buildFilterBar(groups) {
 
       const workHeader = multiWork ? `
         <div class="d-flex align-items-center gap-2 mb-2">
-          <span class="fw-semibold">${esc(work)}</span>
+          <span class="fw-semibold">${esc(labelForWork(work))}</span>
           <button class="btn btn-sm btn-outline-primary  corpus-work-all  py-0" data-work="${esc(work)}" style="font-size:.7rem">Alle</button>
           <button class="btn btn-sm btn-outline-secondary corpus-work-none py-0" data-work="${esc(work)}" style="font-size:.7rem">Keine</button>
         </div>` : '';
@@ -876,6 +881,7 @@ Promise.all([
 ])
   .then(([data, groups]) => {
     _rawData = data;
+    _msGroups = groups;
 
     const workMap = {};
     for (const entry of Object.values(data)) {
